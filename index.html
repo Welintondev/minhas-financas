@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Finanças - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+        }
+        .tab-active {
+            border-bottom: 3px solid #4f46e5;
+            color: #4f46e5;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white pt-8 pb-2 shadow-lg mb-8">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h1 class="text-3xl font-bold flex items-center gap-3">
+                        <i class="fas fa-wallet"></i> Minhas Finanças
+                    </h1>
+                    <p class="opacity-80 mt-1">Gestão inteligente e dashboard mensal</p>
+                </div>
+            </div>
+            
+            <!-- Navegação -->
+            <div class="flex gap-8">
+                <button onclick="switchTab('transactions')" id="tabBtnTransactions" class="pb-3 px-2 font-semibold transition-all tab-active">
+                    <i class="fas fa-exchange-alt mr-2"></i>Transações
+                </button>
+                <button onclick="switchTab('dashboard')" id="tabBtnDashboard" class="pb-3 px-2 font-semibold transition-all text-indigo-200 hover:text-white">
+                    <i class="fas fa-chart-line mr-2"></i>Dashboard Anual
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 max-w-6xl">
+        
+        <!-- SEÇÃO DE TRANSAÇÕES -->
+        <div id="sectionTransactions">
+            <!-- Filtro de Mês e Relatório Rápido -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="md:col-span-1 glass-card p-6 rounded-2xl shadow-sm">
+                    <label class="block text-sm font-semibold text-gray-600 mb-2">Mês de Referência</label>
+                    <input type="month" id="monthFilter" class="w-full p-3 rounded-xl border-gray-200 border focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                </div>
+
+                <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-emerald-500">
+                        <p class="text-xs text-gray-500 uppercase font-bold">Entradas</p>
+                        <p id="totalIncome" class="text-2xl font-bold text-emerald-600">R$ 0,00</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-rose-500">
+                        <p class="text-xs text-gray-500 uppercase font-bold">Saídas</p>
+                        <p id="totalExpense" class="text-2xl font-bold text-rose-600">R$ 0,00</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-indigo-500">
+                        <p class="text-xs text-gray-500 uppercase font-bold">Saldo Mensal</p>
+                        <p id="totalBalance" class="text-2xl font-bold text-indigo-600">R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Formulário -->
+                <aside class="lg:col-span-4">
+                    <div class="glass-card p-6 rounded-2xl shadow-sm">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4">Nova Transação</h2>
+                        <form id="transactionForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Descrição</label>
+                                <input type="text" id="desc" required placeholder="Ex: Salário, Aluguel..." class="w-full mt-1 p-3 rounded-xl border-gray-200 border focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Valor (R$)</label>
+                                    <input type="number" id="amount" step="0.01" required placeholder="0,00" class="w-full mt-1 p-3 rounded-xl border-gray-200 border focus:ring-2 focus:ring-indigo-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Tipo</label>
+                                    <select id="type" class="w-full mt-1 p-3 rounded-xl border-gray-200 border focus:ring-2 focus:ring-indigo-500 outline-none">
+                                        <option value="income">Receita (+)</option>
+                                        <option value="expense">Despesa (-)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Categoria</label>
+                                <select id="category" class="w-full mt-1 p-3 rounded-xl border-gray-200 border focus:ring-2 focus:ring-indigo-500 outline-none">
+                                    <option value="Alimentação">🍴 Alimentação</option>
+                                    <option value="Lazer">🎮 Lazer</option>
+                                    <option value="Trabalho">💼 Trabalho</option>
+                                    <option value="Transporte">🚗 Transporte</option>
+                                    <option value="Saúde">🏥 Saúde</option>
+                                    <option value="Educação">🎓 Educação</option>
+                                    <option value="Outros">📦 Outros</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Data</label>
+                                <input type="date" id="date" required class="w-full mt-1 p-3 rounded-xl border-gray-200 border focus:ring-2 focus:ring-indigo-500 outline-none">
+                            </div>
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition-colors shadow-md shadow-indigo-200">
+                                Adicionar
+                            </button>
+                        </form>
+                    </div>
+                </aside>
+
+                <!-- Tabela -->
+                <section class="lg:col-span-8">
+                    <div class="glass-card rounded-2xl shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                            <h2 class="text-xl font-bold text-gray-800">Histórico do Período</h2>
+                            <span id="itemCount" class="bg-indigo-100 text-indigo-600 text-xs font-bold px-3 py-1 rounded-full">0 itens</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-gray-500 text-xs uppercase tracking-wider">
+                                        <th class="px-6 py-4 font-semibold">Data</th>
+                                        <th class="px-6 py-4 font-semibold">Descrição</th>
+                                        <th class="px-6 py-4 font-semibold">Categoria</th>
+                                        <th class="px-6 py-4 font-semibold text-right">Valor</th>
+                                        <th class="px-6 py-4 font-semibold text-center">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionList" class="divide-y divide-gray-100"></tbody>
+                            </table>
+                            <div id="emptyState" class="hidden p-12 text-center text-gray-400">
+                                <i class="fas fa-receipt text-4xl mb-3"></i>
+                                <p>Nenhuma transação registrada para este período.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- SEÇÃO DO DASHBOARD -->
+        <div id="sectionDashboard" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <div class="bg-indigo-600 text-white p-6 rounded-2xl shadow-lg">
+                    <p class="text-indigo-200 text-sm font-bold uppercase">Total Acumulado (Anual)</p>
+                    <p id="yearBalance" class="text-3xl font-bold mt-2">R$ 0,00</p>
+                    <p class="text-xs mt-4 opacity-80">* Soma de todos os registros no banco</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <p class="text-gray-400 text-sm font-bold uppercase">Média de Gastos</p>
+                    <p id="avgExpense" class="text-3xl font-bold text-rose-500 mt-2">R$ 0,00</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <p class="text-gray-400 text-sm font-bold uppercase">Meses com Lucro</p>
+                    <p id="profitableMonths" class="text-3xl font-bold text-emerald-500 mt-2">0</p>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 rounded-2xl shadow-sm">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                    <i class="fas fa-chart-bar text-indigo-500"></i> Evolução Mensal (Entradas vs. Saídas)
+                </h3>
+                <div class="h-96 w-full">
+                    <canvas id="evolutionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Alert -->
+    <div id="customAlert" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white p-8 rounded-2xl max-w-sm w-full shadow-2xl text-center">
+            <div id="alertIcon" class="mb-4 text-4xl"></div>
+            <h3 id="alertTitle" class="text-xl font-bold mb-2"></h3>
+            <p id="alertMsg" class="text-gray-600 mb-6"></p>
+            <button onclick="closeAlert()" class="bg-indigo-600 text-white px-8 py-2 rounded-xl font-bold">Entendido</button>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let transactions = JSON.parse(localStorage.getItem('finances_db')) || [];
+        let evolutionChart = null;
+
+        // --- DOM Elements ---
+        const form = document.getElementById('transactionForm');
+        const list = document.getElementById('transactionList');
+        const monthFilter = document.getElementById('monthFilter');
+        const emptyState = document.getElementById('emptyState');
+
+        // --- Tabs Logic ---
+        function switchTab(tab) {
+            const sections = {
+                transactions: document.getElementById('sectionTransactions'),
+                dashboard: document.getElementById('sectionDashboard')
+            };
+            const buttons = {
+                transactions: document.getElementById('tabBtnTransactions'),
+                dashboard: document.getElementById('tabBtnDashboard')
+            };
+
+            if (tab === 'transactions') {
+                sections.transactions.classList.remove('hidden');
+                sections.dashboard.classList.add('hidden');
+                buttons.transactions.className = "pb-3 px-2 font-semibold transition-all tab-active";
+                buttons.dashboard.className = "pb-3 px-2 font-semibold transition-all text-indigo-200 hover:text-white";
+                updateUI();
+            } else {
+                sections.transactions.classList.add('hidden');
+                sections.dashboard.classList.remove('hidden');
+                buttons.dashboard.className = "pb-3 px-2 font-semibold transition-all tab-active";
+                buttons.transactions.className = "pb-3 px-2 font-semibold transition-all text-indigo-200 hover:text-white";
+                renderDashboard();
+            }
+        }
+
+        // --- Core Functions ---
+        function addTransaction(e) {
+            e.preventDefault();
+            const transaction = {
+                id: Date.now(),
+                desc: document.getElementById('desc').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                type: document.getElementById('type').value,
+                category: document.getElementById('category').value,
+                date: document.getElementById('date').value
+            };
+            transactions.push(transaction);
+            saveData();
+            updateUI();
+            form.reset();
+            showAlert('Feito!', 'Transação registrada com sucesso.', 'text-emerald-500', '<i class="fas fa-check-circle"></i>');
+        }
+
+        function deleteTransaction(id) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveData();
+            updateUI();
+        }
+
+        function saveData() {
+            localStorage.setItem('finances_db', JSON.stringify(transactions));
+        }
+
+        function formatCurrency(value) {
+            return value.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' });
+        }
+
+        // --- UI Updates ---
+        function updateUI() {
+            const selectedMonth = monthFilter.value;
+            const filtered = transactions.filter(t => t.date.startsWith(selectedMonth))
+                                       .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            let income = 0;
+            let expense = 0;
+            list.innerHTML = '';
+            
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filtered.forEach(t => {
+                    const isInc = t.type === 'income';
+                    if (isInc) income += t.amount; else expense += t.amount;
+
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-slate-50 transition-all";
+                    row.innerHTML = `
+                        <td class="px-6 py-4 text-sm text-gray-500">${new Date(t.date).toLocaleDateString('pt-br')}</td>
+                        <td class="px-6 py-4 font-medium text-gray-800">${t.desc}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">${t.category}</span>
+                        </td>
+                        <td class="px-6 py-4 text-right font-bold ${isInc ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${isInc ? '+' : '-'} ${formatCurrency(t.amount)}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <button onclick="deleteTransaction(${t.id})" class="text-gray-300 hover:text-rose-500 transition-colors">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    list.appendChild(row);
+                });
+            }
+
+            document.getElementById('totalIncome').innerText = formatCurrency(income);
+            document.getElementById('totalExpense').innerText = formatCurrency(expense);
+            document.getElementById('totalBalance').innerText = formatCurrency(income - expense);
+            document.getElementById('itemCount').innerText = `${filtered.length} itens`;
+        }
+
+        // --- Dashboard & Charts ---
+        function renderDashboard() {
+            // Processamento de dados por mês
+            const monthData = {};
+            
+            transactions.forEach(t => {
+                const monthKey = t.date.substring(0, 7); // YYYY-MM
+                if (!monthData[monthKey]) monthData[monthKey] = { income: 0, expense: 0 };
+                
+                if (t.type === 'income') monthData[monthKey].income += t.amount;
+                else monthData[monthKey].expense += t.amount;
+            });
+
+            // Ordenar meses cronologicamente
+            const sortedMonths = Object.keys(monthData).sort();
+            const labels = sortedMonths.map(m => {
+                const [year, month] = m.split('-');
+                const date = new Date(year, month - 1);
+                return date.toLocaleDateString('pt-br', { month: 'short', year: '2-digit' });
+            });
+
+            const incomes = sortedMonths.map(m => monthData[m].income);
+            const expenses = sortedMonths.map(m => monthData[m].expense);
+
+            // Estatísticas Anuais
+            const totalIn = transactions.filter(t => t.type === 'income').reduce((acc, t) => acc + t.amount, 0);
+            const totalOut = transactions.filter(t => t.type === 'expense').reduce((acc, t) => acc + t.amount, 0);
+            const profMonths = sortedMonths.filter(m => monthData[m].income > monthData[m].expense).length;
+
+            document.getElementById('yearBalance').innerText = formatCurrency(totalIn - totalOut);
+            document.getElementById('avgExpense').innerText = formatCurrency(sortedMonths.length ? totalOut / sortedMonths.length : 0);
+            document.getElementById('profitableMonths').innerText = profMonths;
+
+            // Chart rendering
+            const ctx = document.getElementById('evolutionChart').getContext('2d');
+            
+            if (evolutionChart) evolutionChart.destroy();
+
+            evolutionChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Entradas',
+                            data: incomes,
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Saídas',
+                            data: expenses,
+                            backgroundColor: 'rgba(244, 63, 94, 0.7)',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            ticks: { callback: value => 'R$ ' + value }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Helpers ---
+        function showAlert(title, msg, colorClass, icon) {
+            document.getElementById('alertTitle').innerText = title;
+            document.getElementById('alertMsg').innerText = msg;
+            document.getElementById('alertIcon').innerHTML = icon;
+            document.getElementById('alertIcon').className = `mb-4 text-5xl ${colorClass}`;
+            document.getElementById('customAlert').classList.remove('hidden');
+        }
+
+        function closeAlert() {
+            document.getElementById('customAlert').classList.add('hidden');
+        }
+
+        // --- Listeners ---
+        form.addEventListener('submit', addTransaction);
+        monthFilter.addEventListener('change', updateUI);
+
+        // Initializer
+        window.onload = () => {
+            const today = new Date();
+            monthFilter.value = today.toISOString().substring(0, 7);
+            updateUI();
+        };
+    </script>
+</body>
+</html>
